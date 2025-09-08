@@ -1,8 +1,8 @@
 {
-    "name": "wp-cli/find-command",
-    "description": "Find WordPress installations on the filesystem.",
-    "type": "wp-cli-package",
-    "homepage": "https://github.com/wp-cli/finder-command",
+    "name": "fp-cli/find-command",
+    "description": "Find FinPress installations on the filesystem.",
+    "type": "fp-cli-package",
+    "homepage": "https://github.com/fp-cli/finder-command",
     "license": "MIT",
     "authors": [],
     "minimum-stability": "dev",
@@ -15,17 +15,17 @@
     },
     "require": {
         "php": ">=7.2.24",
-        "wp-cli/wp-cli": "^2.12"
+        "fp-cli/fp-cli": "^2.12"
     },
     "require-dev": {
-        "wp-cli/wp-cli-tests": "^5.0.0"
+        "fp-cli/fp-cli-tests": "^5.0.0"
     },
     "config": {
         "process-timeout": 7200,
         "sort-packages": true,
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
-            "johnpbloch/wordpress-core-installer": true,
+            "johnpbloch/finpress-core-installer": true,
             "phpstan/extension-installer": true
         },
         "lock": false

@@ -1,51 +1,51 @@
-Feature: Find WordPress installs on the filesystem
+Feature: Find FinPress installs on the filesystem
 
-  Scenario: Two WordPress installs in subdirectories
-    Given a WP install in 'subdir1'
-    And a WP install in 'subdir2'
+  Scenario: Two FinPress installs in subdirectories
+    Given a FP install in 'subdir1'
+    And a FP install in 'subdir2'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `wp find {TEST_DIR} --field=version_path | sort`
+    When I run `fp find {TEST_DIR} --field=version_path | sort`
     Then STDOUT should be:
       """
-      {TEST_DIR}/subdir1/wp-includes/version.php
-      {TEST_DIR}/subdir2/wp-includes/version.php
+      {TEST_DIR}/subdir1/fp-includes/version.php
+      {TEST_DIR}/subdir2/fp-includes/version.php
       """
 
-    When I run `wp find {TEST_DIR} --field=version_path --verbose`
+    When I run `fp find {TEST_DIR} --field=version_path --verbose`
     Then STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir1/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir1/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir2/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir2/fp-includes/version.php'
       """
 
-    When I run `wp find {TEST_DIR} --format=count`
+    When I run `fp find {TEST_DIR} --format=count`
     Then STDOUT should be:
       """
       2
       """
 
-  Scenario: WordPress install isn't found by default when in an ignored directory
-    Given a WP install in 'subdir1'
-    And a WP install in 'cache'
-    And a WP install in 'tmp'
+  Scenario: FinPress install isn't found by default when in an ignored directory
+    Given a FP install in 'subdir1'
+    And a FP install in 'cache'
+    And a FP install in 'tmp'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `wp find {TEST_DIR} --field=version_path --verbose`
+    When I run `fp find {TEST_DIR} --field=version_path --verbose`
     Then STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir1/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir1/fp-includes/version.php'
       """
     And STDOUT should not contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir2/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir2/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
@@ -56,71 +56,71 @@ Feature: Find WordPress installs on the filesystem
       Matched ignored path. Skipping recursion into '{TEST_DIR}/tmp/'
       """
 
-    When I run `wp find {TEST_DIR} --format=count`
+    When I run `fp find {TEST_DIR} --format=count`
     Then STDOUT should be:
       """
       1
       """
 
-    When I run `wp find {TEST_DIR} --format=count --skip-ignored-paths`
+    When I run `fp find {TEST_DIR} --format=count --skip-ignored-paths`
     Then STDOUT should be:
       """
       3
       """
 
   Scenario: Use --max_depth=<depth> to specify max recursion depth
-    Given a WP install in 'subdir1'
+    Given a FP install in 'subdir1'
     And I run `mkdir -p sub/sub`
-    And a WP install in 'sub/subdir2'
-    And a WP install in 'sub/sub/subdir3'
+    And a FP install in 'sub/subdir2'
+    And a FP install in 'sub/sub/subdir3'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `wp find {TEST_DIR} --verbose`
+    When I run `fp find {TEST_DIR} --verbose`
     Then STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir1/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir1/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/sub/subdir2/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/sub/subdir2/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/sub/sub/subdir3/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/sub/sub/subdir3/fp-includes/version.php'
       """
 
-    When I run `wp find {TEST_DIR} --format=count`
+    When I run `fp find {TEST_DIR} --format=count`
     Then STDOUT should be:
       """
       3
       """
 
-    When I run `wp find {TEST_DIR} --verbose --max_depth=2`
+    When I run `fp find {TEST_DIR} --verbose --max_depth=2`
     Then STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir1/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir1/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/sub/subdir2/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/sub/subdir2/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
       Exceeded max depth. Skipping recursion into '{TEST_DIR}/sub/sub/subdir3/'
       """
 
-    When I run `wp find {TEST_DIR} --format=count --max_depth=2`
+    When I run `fp find {TEST_DIR} --format=count --max_depth=2`
     Then STDOUT should be:
       """
       2
       """
 
-    When I run `wp find {TEST_DIR} --verbose --max_depth=1`
+    When I run `fp find {TEST_DIR} --verbose --max_depth=1`
     Then STDOUT should contain:
       """
-      Found WordPress installation at '{TEST_DIR}/subdir1/wp-includes/version.php'
+      Found FinPress installation at '{TEST_DIR}/subdir1/fp-includes/version.php'
       """
     And STDOUT should contain:
       """
@@ -131,13 +131,13 @@ Feature: Find WordPress installs on the filesystem
       Exceeded max depth. Skipping recursion into '{TEST_DIR}/sub/sub/'
       """
 
-    When I run `wp find {TEST_DIR} --format=count --max_depth=1`
+    When I run `fp find {TEST_DIR} --format=count --max_depth=1`
     Then STDOUT should be:
       """
       1
       """
 
-    When I run `wp find {TEST_DIR} --verbose --max_depth=0`
+    When I run `fp find {TEST_DIR} --verbose --max_depth=0`
     Then STDOUT should contain:
       """
       Exceeded max depth. Skipping recursion into '{TEST_DIR}/subdir1/'
@@ -147,7 +147,7 @@ Feature: Find WordPress installs on the filesystem
       Exceeded max depth. Skipping recursion into '{TEST_DIR}/sub/'
       """
 
-    When I run `wp find {TEST_DIR} --format=count --max_depth=0`
+    When I run `fp find {TEST_DIR} --format=count --max_depth=0`
     Then STDOUT should be:
       """
       0
@@ -156,63 +156,63 @@ Feature: Find WordPress installs on the filesystem
   Scenario: Invalid path specified
     Given an empty directory
 
-    When I try `wp find foo`
+    When I try `fp find foo`
     Then STDERR should be:
       """
       Error: Invalid path specified.
       """
 
   Scenario: List aliases for directories if they exist
-    Given a WP install in 'subdir1'
-    And a WP install in 'subdir2'
+    Given a FP install in 'subdir1'
+    And a FP install in 'subdir2'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `echo "@test1:\n  path: {TEST_DIR}/subdir2" > wp-cli.yml`
+    When I run `echo "@test1:\n  path: {TEST_DIR}/subdir2" > fp-cli.yml`
     Then the return code should be 0
 
-    When I run `wp find {TEST_DIR} --fields=version_path,alias`
+    When I run `fp find {TEST_DIR} --fields=version_path,alias`
     Then STDOUT should be a table containing rows:
       | version_path                               | alias               |
-      | {TEST_DIR}/subdir1/wp-includes/version.php |                     |
-      | {TEST_DIR}/subdir2/wp-includes/version.php | @test1              |
+      | {TEST_DIR}/subdir1/fp-includes/version.php |                     |
+      | {TEST_DIR}/subdir2/fp-includes/version.php | @test1              |
 
   Scenario: Ignore hidden directories by default
-    Given a WP install in 'subdir1'
-    And a WP install in '.svn'
+    Given a FP install in 'subdir1'
+    And a FP install in '.svn'
     And I run `mkdir -p subdir2/.svn`
-    And a WP install in 'subdir2/.svn/wp-install'
+    And a FP install in 'subdir2/.svn/fp-install'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `wp find {TEST_DIR} --format=count`
+    When I run `fp find {TEST_DIR} --format=count`
     Then STDOUT should be:
       """
       1
       """
 
-    When I run `wp find {TEST_DIR} --skip-ignored-paths --format=count`
+    When I run `fp find {TEST_DIR} --skip-ignored-paths --format=count`
     Then STDOUT should be:
       """
       3
       """
 
   Scenario: Use --include_ignored_paths=<paths> to include additional ignored paths
-    Given a WP install in 'subdir1'
-    And a WP install in 'subdir2'
+    Given a FP install in 'subdir1'
+    And a FP install in 'subdir2'
 
-    When I run `wp eval --skip-wordpress 'echo realpath( getenv( "RUN_DIR" ) );'`
+    When I run `fp eval --skip-finpress 'echo realpath( getenv( "RUN_DIR" ) );'`
     Then save STDOUT as {TEST_DIR}
 
-    When I run `wp find {TEST_DIR} --format=count`
+    When I run `fp find {TEST_DIR} --format=count`
     Then STDOUT should be:
       """
       2
       """
 
-    When I run `wp find {TEST_DIR} --include_ignored_paths='/subdir1/,/apple/' --format=count`
+    When I run `fp find {TEST_DIR} --include_ignored_paths='/subdir1/,/apple/' --format=count`
     Then STDOUT should be:
       """
       1
