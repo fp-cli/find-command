@@ -1,7 +1,7 @@
 <?php
 
-use FP_CLI\Utils;
-use FP_CLI\Formatter;
+use FIN_CLI\Utils;
+use FIN_CLI\Formatter;
 
 class Find_Command {
 
@@ -52,8 +52,8 @@ class Find_Command {
 		// Directory for a common script kiddie hack
 		'coockies/',
 		// Already in a FinPress install
-		'fp-admin/',
-		'fp-content/',
+		'fin-admin/',
+		'fin-content/',
 	];
 
 	/**
@@ -110,13 +110,13 @@ class Find_Command {
 	 *
 	 * @var array<string, array<string, mixed>>
 	 */
-	private $found_fp = [];
+	private $found_fin = [];
 
 	/**
 	 * Find FinPress installations on the filesystem.
 	 *
 	 * Recursively iterates subdirectories of provided <path> to find and
-	 * report FinPress installations. A FinPress installation is a fp-includes
+	 * report FinPress installations. A FinPress installation is a fin-includes
 	 * directory with a version.php file.
 	 *
 	 * Avoids recursing some known paths (e.g. /node_modules/, hidden sys dirs)
@@ -167,11 +167,11 @@ class Find_Command {
 	 * * version_path - Path to the version.php file.
 	 * * version - FinPress version.
 	 * * depth - Directory depth at which the installation was found.
-	 * * alias - FP-CLI alias, if one is registered.
+	 * * alias - FIN-CLI alias, if one is registered.
 	 *
 	 * These fields are optionally available:
 	 *
-	 * * fp_path - Path that can be passed to `--path=<path>` global parameter.
+	 * * fin_path - Path that can be passed to `--path=<path>` global parameter.
 	 * * db_host - Host name for the database.
 	 * * db_user - User name for the database.
 	 * * db_name - Database name for the database.
@@ -179,20 +179,20 @@ class Find_Command {
 	 * ## EXAMPLES
 	 *
 	 *     # Find FinPress installations.
-	 *     $ fp find ./
+	 *     $ fin find ./
 	 *     +--------------------------------------+---------------------+-------+--------+
 	 *     | version_path                         | version             | depth | alias  |
 	 *     +--------------------------------------+---------------------+-------+--------+
-	 *     | /Users/fpcli/fp-includes/version.php | 4.8-alpha-39357-src | 2     | @fpcli |
+	 *     | /Users/fincli/fin-includes/version.php | 4.8-alpha-39357-src | 2     | @fincli |
 	 *     +--------------------------------------+---------------------+-------+--------+
 	 *
-	 * @when before_fp_load
+	 * @when before_fin_load
 	 */
 	public function __invoke( $args, $assoc_args ) {
 		list( $path )    = $args;
 		$this->base_path = (string) realpath( $path );
 		if ( ! $this->base_path ) {
-			FP_CLI::error( 'Invalid path specified.' );
+			FIN_CLI::error( 'Invalid path specified.' );
 		}
 		$this->skip_ignored_paths = Utils\get_flag_value( $assoc_args, 'skip-ignored-paths' );
 		if ( ! empty( $assoc_args['include_ignored_paths'] ) ) {
@@ -201,7 +201,7 @@ class Find_Command {
 		$this->max_depth = Utils\get_flag_value( $assoc_args, 'max_depth', false );
 		$this->verbose   = Utils\get_flag_value( $assoc_args, 'verbose' );
 
-		$aliases = FP_CLI::get_runner()->aliases;
+		$aliases = FIN_CLI::get_runner()->aliases;
 		foreach ( $aliases as $alias => $target ) {
 			if ( empty( $target['path'] ) ) {
 				continue;
@@ -219,7 +219,7 @@ class Find_Command {
 		$this->recurse_directory( $this->base_path );
 		$this->log( "Finished search for FinPress installations in '{$path}'" );
 		$formatter = new Formatter( $assoc_args, $fields );
-		$formatter->display_items( $this->found_fp );
+		$formatter->display_items( $this->found_fin );
 	}
 
 	private function recurse_directory( $path ) {
@@ -251,19 +251,19 @@ class Find_Command {
 			}
 		}
 
-		// This looks like a fp-includes directory, so check if it has a
+		// This looks like a fin-includes directory, so check if it has a
 		// version.php file.
-		if ( DIRECTORY_SEPARATOR . 'fp-includes/' === substr( $path, -13 )
+		if ( DIRECTORY_SEPARATOR . 'fin-includes/' === substr( $path, -13 )
 			&& file_exists( $path . 'version.php' ) ) {
 			$version_path = $path . 'version.php';
-			$fp_path      = substr( $path, 0, -13 );
-			$alias        = isset( $this->resolved_aliases[ $fp_path ] ) ? $this->resolved_aliases[ $fp_path ] : '';
-			$fp_path      = rtrim( $fp_path, '/' ) . '/';
+			$fin_path      = substr( $path, 0, -13 );
+			$alias        = isset( $this->resolved_aliases[ $fin_path ] ) ? $this->resolved_aliases[ $fin_path ] : '';
+			$fin_path      = rtrim( $fin_path, '/' ) . '/';
 
-			$this->found_fp[ $version_path ] = [
+			$this->found_fin[ $version_path ] = [
 				'version_path' => $version_path,
-				'version'      => self::get_fp_version( $version_path ),
-				'fp_path'      => rtrim( $fp_path, '/' ) . '/',
+				'version'      => self::get_fin_version( $version_path ),
+				'fin_path'      => rtrim( $fin_path, '/' ) . '/',
 				'depth'        => $this->current_depth - 1,
 				'alias'        => $alias,
 				'db_host'      => '',
@@ -271,10 +271,10 @@ class Find_Command {
 				'db_user'      => '',
 			];
 
-			$config_path = self::get_fp_config_path( $fp_path );
+			$config_path = self::get_fin_config_path( $fin_path );
 			if ( $config_path ) {
 				try {
-					$transformer = new FPConfigTransformer( $config_path );
+					$transformer = new FINConfigTransformer( $config_path );
 					foreach ( [ 'db_host', 'db_name', 'db_user' ] as $constant ) {
 						$value = (string) $transformer->get_value( 'constant', strtoupper( $constant ) );
 						// Clean up strings.
@@ -284,10 +284,10 @@ class Find_Command {
 						if ( in_array( $both, [ [ '"' ], [ "'" ] ], true ) ) {
 							$value = substr( $value, 1, -1 );
 						}
-						$this->found_fp[ $version_path ][ $constant ] = $value;
+						$this->found_fin[ $version_path ][ $constant ] = $value;
 					}
 				} catch ( Exception $exception ) {
-					$this->log( "Could not process the 'fp-config.php' transformation: {$exception->getMessage()}" );
+					$this->log( "Could not process the 'fin-config.php' transformation: {$exception->getMessage()}" );
 				}
 			}
 			$this->log( "Found FinPress installation at '{$version_path}'" );
@@ -325,23 +325,23 @@ class Find_Command {
 	/**
 	 * Get the FinPress version for the installation, without executing the file.
 	 */
-	private static function get_fp_version( $path ) {
+	private static function get_fin_version( $path ) {
 		$contents = (string) file_get_contents( $path );
-		preg_match( '#\$fp_version\s?=\s?[\'"]([^\'"]+)[\'"]#', $contents, $matches );
+		preg_match( '#\$fin_version\s?=\s?[\'"]([^\'"]+)[\'"]#', $contents, $matches );
 		return ! empty( $matches[1] ) ? $matches[1] : '';
 	}
 
 	/**
-	 * Get the fp-config.php path for the installation.
+	 * Get the fin-config.php path for the installation.
 	 *
-	 * Adapted from FP_CLI\Utils\locate_fp_config()
+	 * Adapted from FIN_CLI\Utils\locate_fin_config()
 	 */
-	private static function get_fp_config_path( $installation_dir ) {
+	private static function get_fin_config_path( $installation_dir ) {
 		$path = false;
-		if ( file_exists( $installation_dir . 'fp-config.php' ) ) {
-			$path = $installation_dir . 'fp-config.php';
-		} elseif ( file_exists( $installation_dir . '../fp-config.php' ) && ! file_exists( $installation_dir . '/../fp-settings.php' ) ) {
-			$path = $installation_dir . '../fp-config.php';
+		if ( file_exists( $installation_dir . 'fin-config.php' ) ) {
+			$path = $installation_dir . 'fin-config.php';
+		} elseif ( file_exists( $installation_dir . '../fin-config.php' ) && ! file_exists( $installation_dir . '/../fin-settings.php' ) ) {
+			$path = $installation_dir . '../fin-config.php';
 		}
 
 		if ( $path ) {
@@ -356,7 +356,7 @@ class Find_Command {
 	private function log( $message ) {
 		if ( $this->verbose ) {
 			$elapsed_time = microtime( true ) - $this->start_time;
-			FP_CLI::log( sprintf( '[%s] %s', self::format_log_timestamp( $elapsed_time ), $message ) );
+			FIN_CLI::log( sprintf( '[%s] %s', self::format_log_timestamp( $elapsed_time ), $message ) );
 		}
 	}
 

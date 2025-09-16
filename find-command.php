@@ -1,12 +1,12 @@
 <?php
 
-if ( ! class_exists( 'FP_CLI' ) ) {
+if ( ! class_exists( 'FIN_CLI' ) ) {
 	return;
 }
 
-$fpcli_find_autoloader = __DIR__ . '/vendor/autoload.php';
-if ( file_exists( $fpcli_find_autoloader ) ) {
-	require_once $fpcli_find_autoloader;
+$fincli_find_autoloader = __DIR__ . '/vendor/autoload.php';
+if ( file_exists( $fincli_find_autoloader ) ) {
+	require_once $fincli_find_autoloader;
 }
 
-FP_CLI::add_command( 'find', 'Find_Command' );
+FIN_CLI::add_command( 'find', 'Find_Command' );
